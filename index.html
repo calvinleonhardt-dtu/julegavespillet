@@ -1,0 +1,1312 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>🎄 Mission: Lås gaven op</title>
+  <style>
+    :root{
+      --bg1:#07131c;
+      --bg2:#0c2333;
+      --card: rgba(255,255,255,0.06);
+      --line: rgba(255,255,255,0.12);
+      --text:#f5f7ff;
+      --muted:#cfe0ff;
+
+      --green:#3ee6a7;
+      --red:#ff6b8b;
+      --gold:#ffd36b;
+
+      --shadow: 0 16px 50px rgba(0,0,0,.45);
+      --radius: 18px;
+    }
+    *{box-sizing:border-box}
+
+    body{
+      margin:0;
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(900px 500px at 20% 10%, rgba(62,230,167,.20), transparent 60%),
+        radial-gradient(700px 500px at 80% 20%, rgba(255,107,139,.16), transparent 60%),
+        radial-gradient(900px 650px at 55% 120%, rgba(255,211,107,.12), transparent 60%),
+        linear-gradient(160deg, var(--bg1), var(--bg2));
+      padding:24px;
+      overflow-x:hidden;
+    }
+
+    /* Holiday lights */
+    .lights{
+      position: fixed;
+      top: 10px;
+      left: 0;
+      right: 0;
+      height: 26px;
+      pointer-events: none;
+      display:flex;
+      justify-content:center;
+      gap:12px;
+      opacity:.85;
+      filter: drop-shadow(0 8px 20px rgba(0,0,0,.35));
+      z-index: 2;
+    }
+    .bulb{
+      width:10px; height:10px;
+      border-radius:999px;
+      box-shadow: 0 0 0 3px rgba(255,255,255,.05);
+      animation: twinkle 1.8s infinite ease-in-out;
+    }
+    .bulb:nth-child(3n+1){ background: rgba(62,230,167,.65); }
+    .bulb:nth-child(3n+2){ background: rgba(255,107,139,.65); animation-delay:.3s;}
+    .bulb:nth-child(3n){ background: rgba(255,211,107,.65); animation-delay:.6s;}
+    @keyframes twinkle{
+      0%,100%{ transform: translateY(0); filter: brightness(1); opacity:.75;}
+      50%{ transform: translateY(-2px); filter: brightness(1.25); opacity:1;}
+    }
+
+    /* Snow */
+    .snow{
+      position: fixed;
+      inset:0;
+      pointer-events:none;
+      overflow:hidden;
+      z-index: 1;
+    }
+    .flake{
+      position:absolute;
+      top:-10px;
+      width:6px;
+      height:6px;
+      border-radius:999px;
+      background: rgba(255,255,255,.75);
+      opacity:.9;
+      filter: blur(.2px);
+      animation: fall linear infinite;
+    }
+    @keyframes fall{
+      to { transform: translateY(110vh); }
+    }
+
+    /* One-column layout */
+    .wrap{
+      width:min(900px, 100%);
+      position:relative;
+      z-index:3;
+    }
+
+    /* Santa intro that "pulls" the first panel in */
+    .santaIntro{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:14px;
+      margin: 0 auto 14px;
+      user-select:none;
+    }
+    .santa{
+      width: 82px;
+      height: 82px;
+      border-radius: 999px;
+      display:grid;
+      place-items:center;
+      font-size: 44px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: 0 16px 50px rgba(0,0,0,0.35);
+      cursor: grab;
+      position: relative;
+      overflow:hidden;
+    }
+    .santa:active{ cursor: grabbing; }
+    .rope{
+      width: min(360px, 58vw);
+      height: 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.10);
+      position: relative;
+      overflow:hidden;
+    }
+    .ropeFill{
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, rgba(255,107,139,0.65), rgba(255,211,107,0.75), rgba(62,230,167,0.65));
+      border-radius: 999px;
+      transition: width .08s linear;
+    }
+    .santaHint{
+      text-align:center;
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.35;
+      margin-bottom: 10px;
+    }
+
+    .card{
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      backdrop-filter: blur(8px);
+    }
+
+    .header{ padding:22px 22px 12px; }
+    .title{
+      margin:0;
+      font-size: clamp(22px, 2.3vw, 32px);
+      letter-spacing:.2px;
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+    .subtitle{
+      margin:10px 0 0;
+      color: var(--muted);
+      line-height:1.5;
+      font-size: 14.7px;
+      white-space: pre-line;
+    }
+
+    .pillrow{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      padding: 0 22px 18px;
+    }
+    .pill{
+      padding:8px 10px;
+      border-radius:999px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.10);
+      font-size: 13px;
+      color: var(--muted);
+      display:flex;
+      gap:8px;
+      align-items:center;
+    }
+    .pill b{color:var(--text); font-weight:950}
+
+    .gridArea{ padding: 0 22px 22px; display:grid; gap:16px; }
+
+    .controls{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:center;
+      margin-top: 8px;
+    }
+    button{
+      border:0;
+      cursor:pointer;
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-weight: 950;
+      color: var(--text);
+      background: rgba(255,255,255,0.10);
+      border: 1px solid rgba(255,255,255,0.14);
+      transition: transform .08s ease, background .2s ease, border-color .2s ease;
+    }
+    button:hover{
+      transform: translateY(-1px);
+      border-color: rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.14);
+    }
+    button:active{transform: translateY(0px)}
+    .primary{
+      background: rgba(62,230,167,0.14);
+      border-color: rgba(62,230,167,0.35);
+    }
+    .danger{
+      background: rgba(255,107,139,0.13);
+      border-color: rgba(255,107,139,0.35);
+    }
+
+    /* Generic shells */
+    .stepShell, .gameShell{
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: var(--radius);
+      padding: 16px;
+      display:grid;
+      gap:12px;
+    }
+
+    /* Memory board */
+    .board{
+      width:100%;
+      max-width: 560px;
+      margin-inline:auto;
+      display:grid;
+      gap:10px;
+      grid-template-columns: repeat(4, 1fr);
+    }
+    @media (max-width: 520px){ .board{grid-template-columns: repeat(3, 1fr);} }
+
+    .cardTile{
+      position:relative;
+      aspect-ratio: 1 / 1.05;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.06);
+      overflow:hidden;
+      cursor:pointer;
+      user-select:none;
+      transition: transform .12s ease, border-color .2s ease, background .2s ease;
+    }
+    .cardTile:hover{ transform: translateY(-1px); border-color: rgba(255,211,107,.30); }
+    .cardTile:active{ transform: translateY(0px) scale(0.99); }
+    .cardTile.flipped{ cursor:default; }
+    .cardTile.matched{
+      border-color: rgba(62,230,167,.40);
+      box-shadow: 0 0 0 2px rgba(62,230,167,.08) inset;
+      cursor:default;
+    }
+    .face{
+      position:absolute;
+      inset:0;
+      display:grid;
+      place-items:center;
+      border-radius: 16px;
+    }
+    .back{
+      background:
+        radial-gradient(120px 120px at 20% 25%, rgba(62,230,167,.18), transparent 60%),
+        radial-gradient(140px 140px at 80% 20%, rgba(255,107,139,.16), transparent 60%),
+        linear-gradient(180deg, rgba(0,0,0,0.15), rgba(255,255,255,0.04));
+      font-size: 22px;
+      color: rgba(255,255,255,.85);
+    }
+    .back span{ display:grid; gap:6px; place-items:center; }
+    .tiny{
+      font-size: 12px;
+      color: rgba(207,224,255,.8);
+      font-weight:900;
+      letter-spacing:.6px;
+      text-transform: uppercase;
+    }
+    .front{
+      display:none;
+      background: linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.05));
+      font-size: clamp(22px, 3.8vw, 42px);
+      font-weight: 950;
+    }
+    .cardTile.flipped .front{ display:grid; }
+    .cardTile.flipped .back{ display:none; }
+
+    /* LOVE TOAST (markant) */
+    .loveToast{
+      padding: 14px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,211,107,0.28);
+      background:
+        radial-gradient(240px 140px at 10% 10%, rgba(255,211,107,0.20), transparent 60%),
+        radial-gradient(240px 140px at 90% 20%, rgba(255,107,139,0.18), transparent 60%),
+        linear-gradient(180deg, rgba(0,0,0,0.22), rgba(255,255,255,0.06));
+      color: rgba(255,255,255,0.96);
+      font-size: 15px;
+      line-height:1.25;
+      text-align:center;
+      min-height: 52px;
+      display:grid;
+      place-items:center;
+      box-shadow:
+        0 14px 50px rgba(0,0,0,0.45),
+        0 0 0 2px rgba(255,211,107,0.08) inset;
+      letter-spacing: .2px;
+      position: relative;
+      overflow:hidden;
+    }
+    .loveToast b{ color: var(--gold); font-weight: 1000; }
+    .loveToast .big{
+      font-weight: 1000;
+      font-size: 16px;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+    }
+    .loveToast.pulse{ animation: toastPulse .45s ease; }
+    @keyframes toastPulse{
+      0%{ transform: scale(1); }
+      30%{ transform: scale(1.02); }
+      100%{ transform: scale(1); }
+    }
+
+    /* Step 2 UI */
+    .step{
+      display:grid;
+      gap:10px;
+      padding: 14px;
+      border-radius: var(--radius);
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.10);
+    }
+    .step h3{ margin:0; font-size: 15px; letter-spacing:.2px; }
+    .muted{color:var(--muted); font-size:13.5px; line-height:1.4; margin:0}
+    .divider{height:1px; background: rgba(255,255,255,0.10); margin: 6px 0}
+    .codeRow{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .codeBox{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      align-items:center;
+      min-height: 42px;
+    }
+    .chip{
+      padding:8px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.10);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: var(--text);
+      font-weight: 950;
+      font-size: 13px;
+      cursor:pointer;
+      user-select:none;
+      transition: transform .08s ease, border-color .2s ease;
+    }
+    .chip:hover{transform: translateY(-1px); border-color: rgba(255,211,107,0.35)}
+    .chip.used{ opacity:.35; cursor: default; border-style:dashed; }
+
+    .codeInputWrap{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+    }
+    input[type="text"]{
+      width: 180px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(0,0,0,0.20);
+      color: var(--text);
+      font-weight: 950;
+      letter-spacing: 1px;
+      outline:none;
+    }
+    input[type="text"]::placeholder{color: rgba(207,224,255,.55)}
+    .msg{ min-height: 20px; font-size: 13.5px; color: var(--muted); }
+    .good{color: var(--green)}
+    .bad{color: var(--red)}
+
+    /* Panels */
+    .panelStack{ position: relative; min-height: 0; height: auto; }
+    .panel{ position: relative; display:none; pointer-events:auto; }
+    .panel.is-active{ display:block; }
+
+    .panel.slide-in{ animation: slideIn .45s cubic-bezier(.2,.9,.2,1); }
+    .panel.slide-out{ animation: slideOut .45s cubic-bezier(.2,.9,.2,1); }
+
+    @keyframes slideIn{ from{ transform: translateX(110%); opacity:0;} to{ transform: translateX(0%); opacity:1;} }
+    @keyframes slideOut{ from{ transform: translateX(0%); opacity:1;} to{ transform: translateX(-110%); opacity:0;} }
+
+    /* Gift unwrap overlay */
+    .overlay{
+      position:fixed;
+      inset:0;
+      background: rgba(0,0,0,0.65);
+      display:none;
+      place-items:center;
+      padding:24px;
+      z-index: 10;
+    }
+    .overlay.show{display:grid}
+
+    .giftWrap{
+      width:min(720px, 100%);
+      border-radius: 26px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(10, 24, 36, 0.92);
+      box-shadow: 0 22px 80px rgba(0,0,0,0.6);
+      overflow:hidden;
+      position:relative;
+      backdrop-filter: blur(10px);
+    }
+
+    .giftStage{
+      padding: 22px;
+      display:grid;
+      gap:14px;
+      place-items:center;
+      text-align:center;
+    }
+
+    .present{
+      width:min(360px, 92%);
+      aspect-ratio: 1/1;
+      border-radius: 24px;
+      position:relative;
+      cursor:pointer;
+      user-select:none;
+      display:grid;
+      place-items:center;
+      border: 1px solid rgba(255,211,107,0.28);
+      background:
+        radial-gradient(180px 180px at 25% 25%, rgba(255,211,107,0.14), transparent 60%),
+        radial-gradient(220px 220px at 80% 20%, rgba(255,107,139,0.12), transparent 60%),
+        linear-gradient(180deg, rgba(255,255,255,0.10), rgba(0,0,0,0.16));
+      box-shadow: 0 18px 60px rgba(0,0,0,0.55);
+      transform: translateZ(0);
+      transition: transform .08s ease;
+    }
+    .present:hover{ transform: translateY(-1px); }
+    .present:active{ transform: translateY(0px) scale(0.99); }
+
+    .ribbonV, .ribbonH{
+      position:absolute;
+      background: rgba(255,107,139,0.65);
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.12) inset;
+    }
+    .ribbonV{ top:0; bottom:0; left:50%; width: 18%; transform: translateX(-50%); }
+    .ribbonH{ left:0; right:0; top:50%; height: 18%; transform: translateY(-50%); }
+
+    .bow{
+      position:absolute;
+      top: 10%;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 44px;
+      filter: drop-shadow(0 10px 20px rgba(0,0,0,0.35));
+    }
+
+    .presentText{
+      font-size: 16px;
+      color: rgba(245,247,255,0.95);
+      font-weight: 950;
+      letter-spacing: .2px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.22);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .presentSub{
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.4;
+      white-space: pre-line;
+    }
+
+    .progressBar{
+      width:min(420px, 92%);
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.10);
+      border: 1px solid rgba(255,255,255,0.12);
+      overflow:hidden;
+    }
+    .progressFill{
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, rgba(62,230,167,0.75), rgba(255,211,107,0.75));
+      transition: width .12s ease;
+    }
+
+    .finalPanel{
+      display:none;
+      padding: 18px 22px 22px;
+      position: relative;
+    }
+    .finalPanel.show{ display:block; animation: pop .35s ease; }
+    @keyframes pop{
+      from{ transform: scale(0.985); opacity:0; }
+      to{ transform: scale(1); opacity:1; }
+    }
+
+    .gift{
+      margin-top: 0;
+      border-radius: 20px;
+      border: 1px solid rgba(255,211,107,0.35);
+      background: rgba(255,211,107,0.08);
+      padding: 16px;
+      color: var(--text);
+    }
+    .giftTitle{ font-weight: 1000; font-size: 18px; margin:0 0 8px; }
+    .giftSmall{ margin:0; color: var(--muted); font-size: 14px; white-space: pre-line; }
+
+    .footerBtns{
+      display:flex;
+      gap:10px;
+      justify-content:flex-end;
+      padding: 0 22px 22px;
+      flex-wrap:wrap;
+    }
+
+    /* Glitter */
+    .sparkleLayer{
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      overflow:hidden;
+      z-index: 5;
+    }
+    .sparkle{
+      position:absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      opacity: 0.95;
+      filter: drop-shadow(0 6px 12px rgba(0,0,0,0.35));
+      animation: sparkleFly linear forwards;
+    }
+    .sparkle.star{
+      width: 10px;
+      height: 10px;
+      clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+      border-radius: 0;
+    }
+    @keyframes sparkleFly{
+      0%   { transform: translateY(0) rotate(0deg) scale(1); opacity:0; }
+      8%   { opacity:1; }
+      100% { transform: translateY(520px) rotate(360deg) scale(0.9); opacity:0; }
+    }
+
+    /* First panel starts off-screen until Santa pulls it */
+    #panelIntro{
+      transform: translateX(120%);
+      opacity: 0;
+      transition: transform .6s cubic-bezier(.2,.9,.2,1), opacity .35s ease;
+    }
+    #panelIntro.pulledIn{
+      transform: translateX(0%);
+      opacity: 1;
+    }
+
+    /* Disable intro button until pulled in */
+    #toRulesBtn[disabled]{ opacity:.45; cursor:not-allowed; transform:none; }
+  </style>
+</head>
+
+<body>
+  <div class="lights" aria-hidden="true">
+    <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+    <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+    <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+  </div>
+  <div class="snow" id="snow" aria-hidden="true"></div>
+
+  <div class="wrap">
+
+    <!-- Santa pull-in UI -->
+    <div class="santaIntro" id="santaIntro" aria-label="Julemand trækker panelet ind">
+      <div class="santa" id="santa" title="Hold museknappen nede og træk!">🎅</div>
+      <div class="rope" aria-hidden="true"><div class="ropeFill" id="ropeFill"></div></div>
+    </div>
+    <div class="santaHint" id="santaHint">🎅 Træk julemanden til højre for at “trække” missionen ind på skærmen 😈</div>
+
+    <section class="card">
+      <div class="panelStack" id="panelStack">
+
+        <!-- Step 1: Intro -->
+        <section class="panel is-active" id="panelIntro">
+          <div class="header">
+            <h1 class="title">🎅🎁 Mission: Lås gaven op</h1>
+            <p class="subtitle" id="introText"></p>
+          </div>
+          <div class="pillrow">
+            <div class="pill">🎄 <b>Step 1</b> af 4</div>
+          </div>
+          <div class="gridArea">
+            <div class="stepShell">
+              <div class="controls">
+                <button class="primary" id="toRulesBtn" disabled>Klik videre</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 2: Rules -->
+        <section class="panel" id="panelRules">
+          <div class="header">
+            <h1 class="title">📜 Sådan spiller du</h1>
+            <p class="subtitle" id="rulesText"></p>
+          </div>
+          <div class="pillrow">
+            <div class="pill">🎄 <b>Step 2</b> af 4</div>
+          </div>
+          <div class="gridArea">
+            <div class="stepShell">
+              <div class="controls">
+                <button id="backToIntroBtn">⬅ Tilbage</button>
+                <button class="primary" id="toGameBtn">Klik videre</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 3: Memory -->
+        <section class="panel" id="panelGame">
+          <div class="header">
+            <h1 class="title">🧠 Trin 1: Memory</h1>
+            <p class="subtitle">Find alle par — så glider Trin 2 ind med koden 🔐🎁</p>
+          </div>
+
+          <div class="pillrow">
+            <div class="pill">🎄 <b>Step 3</b> af 4</div>
+            <div class="pill">🎯 Par: <b id="pairsFound">0</b>/<b id="pairsTotal">0</b></div>
+          </div>
+
+          <div class="gridArea">
+            <div class="gameShell">
+              <div class="board" id="board" aria-label="Memory spil"></div>
+
+              <div class="controls">
+                <button id="peekBtn">Kig 2 sek</button>
+              </div>
+
+              <div class="loveToast" id="loveToast">
+                <span class="big">💚 Find et par 😈</span>
+              </div>
+
+              <div class="controls">
+                <button id="backToRulesBtn">⬅ Tilbage</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 4: Code -->
+        <section class="panel" id="panelCode">
+          <div class="header">
+            <h1 class="title">🔐 Trin 2: Saml koden</h1>
+            <p class="subtitle">
+              Godt klaret, <b id="nameInline2">skat</b> 💚
+              Hint: <b>den vigtigste dag på året</b> 😉
+            </p>
+          </div>
+
+          <div class="pillrow">
+            <div class="pill">🎄 <b>Step 4</b> af 4</div>
+          </div>
+
+          <div class="gridArea">
+            <div class="stepShell">
+              <div class="step">
+                <h3>🔐 Saml koden</h3>
+                <p class="muted">Klik brikkerne i rækkefølge for at bygge koden.</p>
+
+                <div class="divider"></div>
+
+                <div class="codeRow">
+                  <div class="codeBox" id="codePieces"></div>
+                  <button id="clearCodeBtn" class="danger" style="padding:9px 12px;">Ryd</button>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="codeInputWrap">
+                  <div>
+                    <div class="muted" style="margin:0 0 6px;">Din kode:</div>
+                    <input id="codeInput" type="text" placeholder="__/__/__" maxlength="8" inputmode="numeric" />
+                  </div>
+                  <button class="primary" id="unlockBtn">Lås op</button>
+                </div>
+
+                <div class="msg" id="codeMsg"></div>
+
+                <div class="controls" style="margin-top:14px;">
+                  <button id="backToGameBtn">⬅ Tilbage</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </section>
+  </div>
+
+  <!-- Gift unwrap overlay -->
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true">
+    <div class="giftWrap" id="giftWrap">
+      <div class="giftStage" id="unwrapStage">
+        <div class="present" id="presentBtn" aria-label="Klik gaven for at pakke op" role="button" tabindex="0">
+          <div class="ribbonV"></div>
+          <div class="ribbonH"></div>
+          <div class="bow">🎀</div>
+          <div class="presentText" id="presentText">Klik for at pakke op 🎁</div>
+        </div>
+
+        <div class="progressBar" aria-hidden="true">
+          <div class="progressFill" id="progressFill"></div>
+        </div>
+        <div class="presentSub" id="presentSub">Pak den op ved at klikke en masse gange… 😈</div>
+      </div>
+
+      <div class="finalPanel" id="finalPanelBody">
+        <div class="sparkleLayer" id="sparkleLayer" aria-hidden="true"></div>
+
+        <div class="modalBody">
+          <div class="gift" style="margin-top:0;">
+            <p class="giftTitle">🎁 Det er et kamera!</p>
+            <p class="giftSmall" id="giftSmall"></p>
+          </div>
+        </div>
+
+        <div class="footerBtns">
+          <button id="closeBtn">Luk</button>
+          <button class="primary" id="playAgainBtn">Spil igen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG = {
+      name: "Skat",
+      correctCode: "01/03/02",
+      cameraRevealText:
+        "Jeg kiggede på forskellige kameraer og håber, at det her er den rigtige. Hvis ikke, så har jeg også kigget på et andet virkelig godt alternativ… men først: åbn gaven 😈📸🎄\nJeg elsker dig! 💚 God jul, min elskede mås.",
+      icons: ["🎄","🎁","📸","❤️","🦌","⭐","🍪","❄️"],
+      loveLines: [
+        "God jul! 🎄",
+        "Jeg elsker dig 💚",
+        "Til min elskede mås 🥹",
+        "Du er min favorit-person ❤️",
+        "Okay wow, du er god til det her 😈",
+        "Når du vinder, får du koden… spændende 🎁"
+      ],
+      matchMessages: {
+        "❤️": "❤️ <span class='big'>JEG ELSKER DIG!!!</span> ❤️",
+        "📸": "📸 <span class='big'>SMILE!</span> Du er mega fotogen 😈",
+        "🎄": "🎄 <span class='big'>JULE-CUTE!</span> Du er den bedste gave 💚",
+        "🎁": "🎁 <span class='big'>GAVE-TID!</span> Men du er bedre.",
+        "🦌": "🦌 Rudolph siger: <span class='big'>DU ER CUTE</span>",
+        "⭐": "⭐ <span class='big'>MIN STJERNE</span> ✨",
+        "🍪": "🍪 <span class='big'>COOKIE BONUS</span> Du fortjener et kram.",
+        "❄️": "❄️ <span class='big'>VINTERVIBES</span> Varm i mit hjerte."
+      }
+    };
+
+    // Snow
+    const snowEl = document.getElementById("snow");
+    (function makeSnow(count = 28){
+      snowEl.innerHTML = "";
+      for(let i=0;i<count;i++){
+        const f = document.createElement("div");
+        f.className = "flake";
+        const left = Math.random()*100;
+        const size = 3 + Math.random()*5;
+        const dur = 6 + Math.random()*10;
+        const delay = Math.random()*-dur;
+        f.style.left = left + "vw";
+        f.style.width = size + "px";
+        f.style.height = size + "px";
+        f.style.opacity = (0.35 + Math.random()*0.55).toFixed(2);
+        f.style.animationDuration = dur + "s";
+        f.style.animationDelay = delay + "s";
+        snowEl.appendChild(f);
+      }
+    })();
+
+    // Text
+    document.getElementById("introText").textContent =
+`Hej ${CONFIG.name} 💚
+God jul! Jeg kunne ikke nøjes med en kedelig besked… så her er en lille julemission: vind memory-spillet og lås næste trin op.
+
+Til min elskede mås: jeg elsker dig! 🥹🎄`;
+
+    document.getElementById("rulesText").textContent =
+`Sådan spiller du:
+Klik to kort ad gangen og find alle par. Når du har fundet dem alle, glider Trin 2 ind med koden. 🎄`;
+
+    document.getElementById("nameInline2").textContent = CONFIG.name;
+
+    // Panels
+    const panelIntro = document.getElementById("panelIntro");
+    const panelRules = document.getElementById("panelRules");
+    const panelGame  = document.getElementById("panelGame");
+    const panelCode  = document.getElementById("panelCode");
+
+    function showPanel(fromPanel, toPanel){
+      fromPanel.classList.remove("slide-in");
+      fromPanel.classList.add("slide-out");
+      setTimeout(() => {
+        fromPanel.classList.remove("is-active","slide-out");
+        toPanel.classList.add("is-active","slide-in");
+        setTimeout(() => toPanel.classList.remove("slide-in"), 480);
+      }, 460);
+    }
+    function backPanel(fromPanel, toPanel){
+      fromPanel.classList.remove("slide-in");
+      fromPanel.classList.add("slide-out");
+      setTimeout(() => {
+        fromPanel.classList.remove("is-active","slide-out");
+        toPanel.classList.add("is-active","slide-in");
+        setTimeout(() => toPanel.classList.remove("slide-in"), 480);
+      }, 460);
+    }
+
+    function goIntroToRules(){ showPanel(panelIntro, panelRules); }
+    function goRulesToIntro(){ backPanel(panelRules, panelIntro); }
+
+    function goRulesToGame(){
+      showPanel(panelRules, panelGame);
+      buildGame();
+    }
+    function goGameToRules(){ backPanel(panelGame, panelRules); }
+
+    function goGameToCode(){
+      showPanel(panelGame, panelCode);
+      built = "";
+      shufflePieces();
+      renderCodePieces();
+      codeInput.value = "";
+      codeMsg.textContent = "Klik brikkerne for at bygge koden 😉";
+      codeMsg.className = "msg";
+    }
+    function goCodeToGame(){ backPanel(panelCode, panelGame); }
+
+    // Buttons
+    const toRulesBtn = document.getElementById("toRulesBtn");
+    document.getElementById("toRulesBtn").addEventListener("click", goIntroToRules);
+    document.getElementById("backToIntroBtn").addEventListener("click", goRulesToIntro);
+    document.getElementById("toGameBtn").addEventListener("click", goRulesToGame);
+    document.getElementById("backToRulesBtn").addEventListener("click", goGameToRules);
+    document.getElementById("backToGameBtn").addEventListener("click", goCodeToGame);
+
+    // Memory
+    const boardEl = document.getElementById("board");
+    const pairsFoundEl = document.getElementById("pairsFound");
+    const pairsTotalEl = document.getElementById("pairsTotal");
+    const loveToast = document.getElementById("loveToast");
+
+    let tiles = [];
+    let firstPick = null;
+    let secondPick = null;
+    let lockFlip = false;
+    let matchedPairs = 0;
+
+    function pulseToast(){
+      loveToast.classList.remove("pulse");
+      void loveToast.offsetWidth;
+      loveToast.classList.add("pulse");
+    }
+    function setLoveLine(forceHTML=null){
+      const html = forceHTML ?? ("<span class='big'>💚</span> " + CONFIG.loveLines[Math.floor(Math.random()*CONFIG.loveLines.length)]);
+      loveToast.innerHTML = html;
+      pulseToast();
+    }
+    function shuffleArray(arr){
+      const a = [...arr];
+      for(let i=a.length-1;i>0;i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function buildGame(){
+      const icons = CONFIG.icons;
+      const deck = shuffleArray([...icons, ...icons]);
+      tiles = deck.map((icon, idx) => ({ id: idx, icon, flipped: false, matched: false }));
+      firstPick = null;
+      secondPick = null;
+      lockFlip = false;
+      matchedPairs = 0;
+      pairsFoundEl.textContent = "0";
+      pairsTotalEl.textContent = String(icons.length);
+      setLoveLine("<span class='big'>💚 Find et par 😈</span>");
+      renderBoard();
+    }
+
+    function renderBoard(){
+      boardEl.innerHTML = "";
+      tiles.forEach(t => {
+        const el = document.createElement("div");
+        el.className = "cardTile" + (t.flipped ? " flipped" : "") + (t.matched ? " matched" : "");
+        el.addEventListener("click", () => onTileClick(t.id));
+
+        const back = document.createElement("div");
+        back.className = "face back";
+        back.innerHTML = `<span>🎁<div class="tiny">Klik</div></span>`;
+
+        const front = document.createElement("div");
+        front.className = "face front";
+        front.textContent = t.icon;
+
+        el.appendChild(back);
+        el.appendChild(front);
+        boardEl.appendChild(el);
+      });
+    }
+
+    function flipTile(id, on=true){
+      const t = tiles[id];
+      if(!t) return;
+      t.flipped = on;
+    }
+
+    function onTileClick(id){
+      if(lockFlip) return;
+      const t = tiles[id];
+      if(!t || t.matched || t.flipped) return;
+
+      flipTile(id, true);
+      renderBoard();
+
+      if(firstPick === null){
+        firstPick = id;
+        setLoveLine();
+        return;
+      }
+
+      if(secondPick === null){
+        secondPick = id;
+
+        const a = tiles[firstPick];
+        const b = tiles[secondPick];
+
+        if(a.icon === b.icon){
+          a.matched = true;
+          b.matched = true;
+          matchedPairs++;
+          pairsFoundEl.textContent = String(matchedPairs);
+
+          const msg = CONFIG.matchMessages[a.icon] || "<span class='big'>MATCH!</span> 💚";
+          setLoveLine(msg);
+
+          firstPick = null;
+          secondPick = null;
+
+          renderBoard();
+
+          if(matchedPairs === CONFIG.icons.length){
+            setLoveLine("<span class='big'>DU VANDT!</span> 💚 Trin 2 kommer nu 🔐");
+            setTimeout(goGameToCode, 900);
+          }
+        } else {
+          lockFlip = true;
+          setLoveLine("<span class='big'>NÆH 😈</span> Prøv igen 😉");
+          setTimeout(() => {
+            flipTile(firstPick, false);
+            flipTile(secondPick, false);
+            firstPick = null;
+            secondPick = null;
+            lockFlip = false;
+            renderBoard();
+          }, 650);
+        }
+      }
+    }
+
+    function peek(){
+      if(lockFlip) return;
+      tiles.forEach(t => { if(!t.matched) t.flipped = true; });
+      renderBoard();
+      setLoveLine("<span class='big'>SNYD MODE 😈</span> Kig godt!");
+      setTimeout(() => {
+        tiles.forEach(t => { if(!t.matched) t.flipped = false; });
+        renderBoard();
+        setLoveLine("<span class='big'>OKAY</span> nu må du kunne den 😈");
+      }, 2000);
+    }
+    document.getElementById("peekBtn").addEventListener("click", peek);
+
+    // Step 2 code
+    let pieces = ["01","03","02"];
+    let built = "";
+
+    const codePieces = document.getElementById("codePieces");
+    const codeInput = document.getElementById("codeInput");
+    const unlockBtn = document.getElementById("unlockBtn");
+    const codeMsg = document.getElementById("codeMsg");
+    const clearCodeBtn = document.getElementById("clearCodeBtn");
+
+    function shufflePieces(){ pieces = shuffleArray(pieces); }
+
+    function renderCodePieces(){
+      codePieces.innerHTML = "";
+      pieces.forEach((p, i) => {
+        const chip = document.createElement("div");
+        chip.className = "chip";
+        chip.textContent = p;
+        chip.addEventListener("click", () => addPiece(i));
+        codePieces.appendChild(chip);
+      });
+      codeInput.value = built;
+    }
+
+    function addPiece(i){
+      const chips = [...codePieces.querySelectorAll(".chip")];
+      if(chips[i].classList.contains("used")) return;
+
+      built += (built.length === 0 ? "" : "/") + pieces[i];
+      chips[i].classList.add("used");
+      codeInput.value = built;
+      codeMsg.textContent = "";
+      codeMsg.className = "msg";
+    }
+
+    function clearCode(){
+      built = "";
+      renderCodePieces();
+      codeMsg.textContent = "Ryddet. Prøv igen 😈";
+      codeMsg.className = "msg";
+    }
+
+    function tryUnlock(){
+      const candidate = (codeInput.value || "").trim();
+      if(candidate === CONFIG.correctCode){
+        codeMsg.textContent = "Korrekt kode ✅";
+        codeMsg.className = "msg good";
+        showUnwrap();
+      } else {
+        codeMsg.textContent = "Nope… prøv igen 😉";
+        codeMsg.className = "msg bad";
+        setTimeout(clearCode, 650);
+      }
+    }
+
+    clearCodeBtn.addEventListener("click", clearCode);
+    unlockBtn.addEventListener("click", tryUnlock);
+    codeInput.addEventListener("keydown", (e) => { if(e.key==="Enter") tryUnlock(); });
+
+    // Gift unwrap overlay + glitter
+    const overlay = document.getElementById("overlay");
+    const presentBtn = document.getElementById("presentBtn");
+    const presentText = document.getElementById("presentText");
+    const presentSub = document.getElementById("presentSub");
+    const progressFill = document.getElementById("progressFill");
+    const unwrapStage = document.getElementById("unwrapStage");
+    const finalPanelBody = document.getElementById("finalPanelBody");
+    const sparkleLayer = document.getElementById("sparkleLayer");
+
+    let unwrapClicks = 0;
+    const UNWRAP_TOTAL = 18;
+
+    function resetUnwrap(){
+      unwrapClicks = 0;
+      progressFill.style.width = "0%";
+      presentText.textContent = "Klik for at pakke op 🎁";
+      presentSub.textContent = "Pak den op ved at klikke en masse gange… 😈";
+      unwrapStage.style.display = "grid";
+      finalPanelBody.classList.remove("show");
+      finalPanelBody.style.display = "none";
+      sparkleLayer.innerHTML = "";
+    }
+
+    function showUnwrap(){
+      resetUnwrap();
+      document.getElementById("giftSmall").textContent = CONFIG.cameraRevealText;
+      overlay.classList.add("show");
+    }
+
+    function burstGlitter(count = 140){
+      sparkleLayer.innerHTML = "";
+      const colors = [
+        "rgba(255,211,107,0.95)",
+        "rgba(255,107,139,0.95)",
+        "rgba(62,230,167,0.95)",
+        "rgba(255,255,255,0.9)"
+      ];
+
+      const layerRect = sparkleLayer.getBoundingClientRect();
+      const w = layerRect.width || 600;
+
+      for(let i=0;i<count;i++){
+        const s = document.createElement("div");
+        const isStar = Math.random() < 0.35;
+        s.className = "sparkle" + (isStar ? " star" : "");
+        const size = isStar ? (8 + Math.random()*8) : (5 + Math.random()*7);
+        s.style.width = size + "px";
+        s.style.height = size + "px";
+        s.style.left = (Math.random()*w) + "px";
+        s.style.top = (-20 - Math.random()*120) + "px";
+        s.style.background = colors[Math.floor(Math.random()*colors.length)];
+
+        const dur = 900 + Math.random()*900;
+        s.style.animationDuration = dur + "ms";
+        s.style.animationDelay = (Math.random()*150) + "ms";
+
+        sparkleLayer.appendChild(s);
+        setTimeout(() => { s.remove(); }, dur + 400);
+      }
+    }
+
+    function finishUnwrap(){
+      unwrapStage.style.display = "none";
+      finalPanelBody.style.display = "block";
+      finalPanelBody.classList.add("show");
+      burstGlitter(170);
+      setTimeout(() => burstGlitter(110), 450);
+    }
+
+    function onPresentClick(){
+      unwrapClicks++;
+      const pct = Math.min(100, Math.round((unwrapClicks / UNWRAP_TOTAL) * 100));
+      progressFill.style.width = pct + "%";
+
+      if(unwrapClicks < UNWRAP_TOTAL){
+        const left = UNWRAP_TOTAL - unwrapClicks;
+        presentText.textContent = `Pakker op… (${left})`;
+        if(unwrapClicks % 4 === 0) presentSub.textContent = "Okay wow, du går til den 😈";
+        if(unwrapClicks % 7 === 0) presentSub.textContent = "Snart… SNART! 🎁✨";
+      }
+
+      presentBtn.style.transform = "translateY(0) rotate(" + ((Math.random()*2-1)*1.8).toFixed(2) + "deg)";
+      setTimeout(() => presentBtn.style.transform = "", 80);
+
+      if(unwrapClicks >= UNWRAP_TOTAL){
+        finishUnwrap();
+      }
+    }
+
+    presentBtn.addEventListener("click", onPresentClick);
+    presentBtn.addEventListener("keydown", (e) => {
+      if(e.key==="Enter" || e.key===" "){ e.preventDefault(); onPresentClick(); }
+    });
+
+    function closeOverlay(){ overlay.classList.remove("show"); }
+
+    document.getElementById("closeBtn").addEventListener("click", closeOverlay);
+    document.getElementById("playAgainBtn").addEventListener("click", () => {
+      closeOverlay();
+
+      panelIntro.classList.add("is-active");
+      panelRules.classList.remove("is-active");
+      panelGame.classList.remove("is-active");
+      panelCode.classList.remove("is-active");
+
+      built = "";
+      pieces = ["01","03","02"];
+      shufflePieces();
+      renderCodePieces();
+      codeInput.value = "";
+      codeMsg.textContent = "";
+
+      tiles = [];
+      boardEl.innerHTML = "";
+      pairsFoundEl.textContent = "0";
+      pairsTotalEl.textContent = "0";
+      setLoveLine("<span class='big'>💚 God jul!</span>");
+
+      // reset santa intro for replay
+      resetSanta();
+    });
+
+    // ===== Santa pull-to-start =====
+    const santa = document.getElementById("santa");
+    const ropeFill = document.getElementById("ropeFill");
+    const santaIntro = document.getElementById("santaIntro");
+    const santaHint = document.getElementById("santaHint");
+
+    let pulling = false;
+    let pull = 0;            // 0..100
+    const PULL_MAX = 100;
+
+    function applyPullUI(){
+      ropeFill.style.width = pull + "%";
+      // Slightly move santa for feel
+      santa.style.transform = `translateX(${(pull/100)*40}px) rotate(${(pull/100)*6}deg)`;
+      // Make intro panel follow pull (smooth "drag-in")
+      panelIntro.style.transform = `translateX(${120 - (pull*1.2)}%)`;
+      panelIntro.style.opacity = Math.min(1, pull/22);
+    }
+
+    function completePull(){
+      pull = 100;
+      applyPullUI();
+      panelIntro.classList.add("pulledIn");
+      toRulesBtn.disabled = false;
+
+      santaHint.textContent = "🎅 Perfekt! Nu kan du trykke “Klik videre” 😈";
+      // Hide santa rope after a moment
+      setTimeout(() => {
+        santaIntro.style.display = "none";
+        santaHint.style.display = "none";
+      }, 850);
+    }
+
+    function resetSanta(){
+      santaIntro.style.display = "flex";
+      santaHint.style.display = "block";
+      pull = 0;
+      pulling = false;
+      ropeFill.style.width = "0%";
+      santa.style.transform = "";
+      panelIntro.classList.remove("pulledIn");
+      panelIntro.style.transform = "translateX(120%)";
+      panelIntro.style.opacity = "0";
+      toRulesBtn.disabled = true;
+      santaHint.textContent = "🎅 Træk julemanden til højre for at “trække” missionen ind på skærmen 😈";
+    }
+
+    santa.addEventListener("pointerdown", (e) => {
+      pulling = true;
+      santa.setPointerCapture?.(e.pointerId);
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if(!pulling) return;
+      // Convert horizontal movement to pull amount
+      // Use movementX when available, fallback to clientX delta via stored lastX
+    });
+
+    let lastX = null;
+    window.addEventListener("pointermove", (e) => {
+      if(!pulling) return;
+      if(lastX === null) lastX = e.clientX;
+      const dx = e.clientX - lastX;
+      lastX = e.clientX;
+      pull = Math.max(0, Math.min(PULL_MAX, pull + dx * 0.55));
+      applyPullUI();
+      if(pull >= 100) {
+        pulling = false;
+        lastX = null;
+        completePull();
+      }
+    });
+
+    window.addEventListener("pointerup", () => {
+      if(!pulling) return;
+      pulling = false;
+      lastX = null;
+
+      // If not completed, ease back a bit (cute)
+      if(pull < 100){
+        const start = pull;
+        const t0 = performance.now();
+        const dur = 380;
+        function anim(t){
+          const p = Math.min(1, (t - t0)/dur);
+          // easeOut
+          const ease = 1 - Math.pow(1-p, 3);
+          pull = start * (1 - ease);
+          applyPullUI();
+          if(p < 1) requestAnimationFrame(anim);
+        }
+        requestAnimationFrame(anim);
+      }
+    });
+
+    // If user prefers keyboard/tap: allow simple click to auto-complete after a few taps
+    let santaTaps = 0;
+    santa.addEventListener("click", () => {
+      if(pull >= 100) return;
+      santaTaps++;
+      pull = Math.min(100, pull + 28);
+      applyPullUI();
+      if(santaTaps >= 4 || pull >= 100){
+        completePull();
+      } else {
+        santaHint.textContent = "🎅 Mere! Træk/tryk lidt mere 😈";
+      }
+    });
+
+    // Init
+    renderCodePieces();
+    shufflePieces();
+    resetSanta();
+  </script>
+</body>
+</html>
