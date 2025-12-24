@@ -90,9 +90,7 @@
       to { transform: translateY(110vh); }
     }
 
-    /* =========================
-       PHOTO FLAKES (NEW)
-       ========================= */
+    /* PHOTO FLAKES */
     .photoFlakes{
       position: fixed;
       inset:0;
@@ -327,6 +325,21 @@
     }
     .cardTile.flipped .front{ display:grid; }
     .cardTile.flipped .back{ display:none; }
+
+    /* NEW: front image styling */
+    .front.isImage{
+      padding: 10px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(0,0,0,0.10));
+    }
+    .front.isImage .imgInner{
+      width: 100%;
+      height: 100%;
+      border-radius: 14px;
+      background-size: cover;
+      background-position: center;
+      border: 1px solid rgba(255,255,255,0.18);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
 
     /* LOVE TOAST (markant) */
     .loveToast{
@@ -625,8 +638,6 @@
   </div>
 
   <div class="snow" id="snow" aria-hidden="true"></div>
-
-  <!-- NEW: falling girlfriend photo flakes -->
   <div class="photoFlakes" id="photoFlakes" aria-hidden="true"></div>
 
   <div class="wrap">
@@ -796,12 +807,19 @@
   </div>
 
   <script>
+    // ===== IMAGE USED BOTH FOR FALLING PHOTOS + MEMORY CARD =====
+    const PHOTO_SRC = "girlfriend.jpg"; // place next to index.html
+
     const CONFIG = {
       name: "Skat",
       correctCode: "01/03/02",
       cameraRevealText:
         "Jeg kiggede på forskellige kameraer og håber, at det her er den rigtige. Hvis ikke, så har jeg også kigget på et andet virkelig godt alternativ… men først: åbn gaven 😈📸🎄\nJeg elsker dig! 💚 God jul, min elskede mås.",
-      icons: ["🎄","🎁","📸","❤️","🦌","⭐","🍪","❄️"],
+
+      // Memory icons:
+      // One pair is an image card: "img:girlfriend.jpg"
+      icons: ["🎄","🎁","📸","❤️","🦌","⭐","❄️", `img:${PHOTO_SRC}`],
+
       loveLines: [
         "God jul! 🎄",
         "Jeg elsker dig 💚",
@@ -817,8 +835,8 @@
         "🎁": "🎁 <span class='big'>GAVE-TID!</span> Men du er bedre.",
         "🦌": "🦌 Rudolph siger: <span class='big'>DU ER CUTE</span>",
         "⭐": "⭐ <span class='big'>MIN STJERNE</span> ✨",
-        "🍪": "🍪 <span class='big'>COOKIE BONUS</span> Du fortjener et kram.",
-        "❄️": "❄️ <span class='big'>VINTERVIBES</span> Varm i mit hjerte."
+        "❄️": "❄️ <span class='big'>VINTERVIBES</span> Varm i mit hjerte.",
+        [`img:${PHOTO_SRC}`]: "🥹 <span class='big'>DET ER DIG!</span> Jeg elsker dig, mås 💚"
       }
     };
 
@@ -846,12 +864,9 @@
     })();
 
     // =========================
-    // NEW: Photo flakes (girlfriend)
-    // Put your image next to index.html and name it girlfriend.jpg
+    // Photo flakes (girlfriend falling)
     // =========================
-    const PHOTO_SRC = "girlfriend.png";
     const photoFlakesEl = document.getElementById("photoFlakes");
-
     function makePhotoFlakes(count = 10){
       if(!photoFlakesEl) return;
       photoFlakesEl.innerHTML = "";
@@ -865,7 +880,7 @@
         const size = 46 + Math.random()*44;
         const dur  = 10 + Math.random()*12;
         const delay = Math.random()*-dur;
-        const opacity = 0.30 + Math.random()*0.40;
+        const opacity = 0.28 + Math.random()*0.34;
         const drift = (-40 + Math.random()*80).toFixed(0);
 
         p.style.left = left + "vw";
@@ -879,8 +894,6 @@
         photoFlakesEl.appendChild(p);
       }
     }
-
-    // adjust count if you want more/less photos falling
     makePhotoFlakes(10);
 
     // Text
@@ -980,6 +993,13 @@ Klik to kort ad gangen og find alle par. Når du har fundet dem alle, glider Tri
       return a;
     }
 
+    function isImageToken(token){
+      return typeof token === "string" && token.startsWith("img:");
+    }
+    function imageSrcFromToken(token){
+      return token.slice(4); // after "img:"
+    }
+
     function buildGame(){
       const icons = CONFIG.icons;
       const deck = shuffleArray([...icons, ...icons]);
@@ -1007,7 +1027,17 @@ Klik to kort ad gangen og find alle par. Når du har fundet dem alle, glider Tri
 
         const front = document.createElement("div");
         front.className = "face front";
-        front.textContent = t.icon;
+
+        // If image token -> show an image card instead of emoji
+        if(isImageToken(t.icon)){
+          front.classList.add("isImage");
+          const inner = document.createElement("div");
+          inner.className = "imgInner";
+          inner.style.backgroundImage = `url('${imageSrcFromToken(t.icon)}')`;
+          front.appendChild(inner);
+        } else {
+          front.textContent = t.icon;
+        }
 
         el.appendChild(back);
         el.appendChild(front);
@@ -1265,7 +1295,6 @@ Klik to kort ad gangen og find alle par. Når du har fundet dem alle, glider Tri
       pairsTotalEl.textContent = "0";
       setLoveLine("<span class='big'>💚 God jul!</span>");
 
-      // reset santa intro for replay
       resetSanta();
     });
 
@@ -1276,7 +1305,7 @@ Klik to kort ad gangen og find alle par. Når du har fundet dem alle, glider Tri
     const santaHint = document.getElementById("santaHint");
 
     let pulling = false;
-    let pull = 0;            // 0..100
+    let pull = 0;
     const PULL_MAX = 100;
 
     function applyPullUI(){
