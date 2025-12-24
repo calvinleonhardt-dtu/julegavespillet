@@ -90,6 +90,37 @@
       to { transform: translateY(110vh); }
     }
 
+    /* =========================
+       PHOTO FLAKES (NEW)
+       ========================= */
+    .photoFlakes{
+      position: fixed;
+      inset:0;
+      pointer-events:none;
+      overflow:hidden;
+      z-index: 1; /* same layer as snow */
+    }
+    .photoFlake{
+      position:absolute;
+      top:-120px;
+      width:64px;
+      height:64px;
+      border-radius:14px;
+      background-size: cover;
+      background-position:center;
+      background-repeat:no-repeat;
+      opacity:.45;
+      border: 1px solid rgba(255,255,255,0.18);
+      box-shadow: 0 12px 30px rgba(0,0,0,.45);
+      filter: drop-shadow(0 10px 20px rgba(0,0,0,.35));
+      animation: photoFall linear infinite;
+    }
+    @keyframes photoFall{
+      0%   { transform: translateY(0) translateX(0) rotate(0deg); opacity:0; }
+      10%  { opacity:1; }
+      100% { transform: translateY(120vh) translateX(var(--drift)) rotate(240deg); opacity:0; }
+    }
+
     /* One-column layout */
     .wrap{
       width:min(900px, 100%);
@@ -592,7 +623,11 @@
     <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
     <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
   </div>
+
   <div class="snow" id="snow" aria-hidden="true"></div>
+
+  <!-- NEW: falling girlfriend photo flakes -->
+  <div class="photoFlakes" id="photoFlakes" aria-hidden="true"></div>
 
   <div class="wrap">
 
@@ -787,7 +822,9 @@
       }
     };
 
+    // =========================
     // Snow
+    // =========================
     const snowEl = document.getElementById("snow");
     (function makeSnow(count = 28){
       snowEl.innerHTML = "";
@@ -807,6 +844,44 @@
         snowEl.appendChild(f);
       }
     })();
+
+    // =========================
+    // NEW: Photo flakes (girlfriend)
+    // Put your image next to index.html and name it girlfriend.jpg
+    // =========================
+    const PHOTO_SRC = "girlfriend.png";
+    const photoFlakesEl = document.getElementById("photoFlakes");
+
+    function makePhotoFlakes(count = 10){
+      if(!photoFlakesEl) return;
+      photoFlakesEl.innerHTML = "";
+
+      for(let i=0;i<count;i++){
+        const p = document.createElement("div");
+        p.className = "photoFlake";
+        p.style.backgroundImage = `url('${PHOTO_SRC}')`;
+
+        const left = Math.random()*100;
+        const size = 46 + Math.random()*44;
+        const dur  = 10 + Math.random()*12;
+        const delay = Math.random()*-dur;
+        const opacity = 0.30 + Math.random()*0.40;
+        const drift = (-40 + Math.random()*80).toFixed(0);
+
+        p.style.left = left + "vw";
+        p.style.width = size + "px";
+        p.style.height = size + "px";
+        p.style.opacity = opacity.toFixed(2);
+        p.style.animationDuration = dur + "s";
+        p.style.animationDelay = delay + "s";
+        p.style.setProperty("--drift", drift + "px");
+
+        photoFlakesEl.appendChild(p);
+      }
+    }
+
+    // adjust count if you want more/less photos falling
+    makePhotoFlakes(10);
 
     // Text
     document.getElementById("introText").textContent =
@@ -1206,9 +1281,7 @@ Klik to kort ad gangen og find alle par. Når du har fundet dem alle, glider Tri
 
     function applyPullUI(){
       ropeFill.style.width = pull + "%";
-      // Slightly move santa for feel
       santa.style.transform = `translateX(${(pull/100)*40}px) rotate(${(pull/100)*6}deg)`;
-      // Make intro panel follow pull (smooth "drag-in")
       panelIntro.style.transform = `translateX(${120 - (pull*1.2)}%)`;
       panelIntro.style.opacity = Math.min(1, pull/22);
     }
@@ -1220,7 +1293,6 @@ Klik to kort ad gangen og find alle par. Når du har fundet dem alle, glider Tri
       toRulesBtn.disabled = false;
 
       santaHint.textContent = "🎅 Perfekt! Nu kan du trykke “Klik videre” 😈";
-      // Hide santa rope after a moment
       setTimeout(() => {
         santaIntro.style.display = "none";
         santaHint.style.display = "none";
@@ -1246,12 +1318,6 @@ Klik to kort ad gangen og find alle par. Når du har fundet dem alle, glider Tri
       santa.setPointerCapture?.(e.pointerId);
     });
 
-    window.addEventListener("pointermove", (e) => {
-      if(!pulling) return;
-      // Convert horizontal movement to pull amount
-      // Use movementX when available, fallback to clientX delta via stored lastX
-    });
-
     let lastX = null;
     window.addEventListener("pointermove", (e) => {
       if(!pulling) return;
@@ -1272,14 +1338,12 @@ Klik to kort ad gangen og find alle par. Når du har fundet dem alle, glider Tri
       pulling = false;
       lastX = null;
 
-      // If not completed, ease back a bit (cute)
       if(pull < 100){
         const start = pull;
         const t0 = performance.now();
         const dur = 380;
         function anim(t){
           const p = Math.min(1, (t - t0)/dur);
-          // easeOut
           const ease = 1 - Math.pow(1-p, 3);
           pull = start * (1 - ease);
           applyPullUI();
@@ -1289,7 +1353,6 @@ Klik to kort ad gangen og find alle par. Når du har fundet dem alle, glider Tri
       }
     });
 
-    // If user prefers keyboard/tap: allow simple click to auto-complete after a few taps
     let santaTaps = 0;
     santa.addEventListener("click", () => {
       if(pull >= 100) return;
